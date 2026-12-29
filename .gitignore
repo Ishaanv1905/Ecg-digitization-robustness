@@ -12,3 +12,8 @@ results/
 *.npy
 *.npz
 *.zip
+
+# Kaggle run logs and competition submissions (contain competition-derived data)
+LOGS*.txt
+submission.csv
+submission.parquet
