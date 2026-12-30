@@ -308,6 +308,24 @@ Findings:
 - **Real errors are compound.** Rescaling, drift and tracing errors occur at once, and the
   combination is far more harmful than any single error of the same SNR.
 
+### Competition test set: unchanged ECG-Digitiser baseline
+
+A baseline run of the published digitizer on the competition's hidden test set (about 1,000
+images), not a tuned entry. It measures ECG-Digitiser as published; no part of it was trained
+or adjusted for this competition.
+
+- **Setup:** ECG-Digitiser unchanged, run offline in a Kaggle notebook as the competition
+  requires. Each lead is resampled to the length and sampling rate the competition asks for; leads
+  it misses are submitted as 0 mV.
+- **Metric:** the competition's SNR in dB between submitted and true signals, after allowing each
+  lead a small time shift and vertical offset.
+- **Score:** **4.72 dB** private, 4.40 dB public. This was a late submission after the
+  competition closed, so it is not ranked; the top of the
+  [leaderboard](https://www.kaggle.com/competitions/physionet-ecg-image-digitization/leaderboard)
+  is around 23 dB.
+- **Next step:** this is the reference point for improving the digitizer, starting with its
+  rescaling rule (see [Future work](#future-work)).
+
 ## Key takeaways
 
 - A classifier can diagnose reliably from a paper ECG, **provided it is trained on the printout
@@ -363,6 +381,15 @@ python -m ecg_fidelity.train_classifier --limit 200 --epochs 2 --batch-size 64 -
   3. download its output zip into `results/`.
 - Every command lists its options with `--help`.
 
+**Competition submission (optional).** Two more notebooks submit the digitizer to the
+competition, which only accepts notebooks that run without internet:
+
+1. [notebook 05](notebooks/05_prepare_offline_digitiser_kaggle.ipynb), with internet on, bundles
+   ECG-Digitiser's code, weights and Python packages into its output;
+2. [notebook 06](notebooks/06_submit_competition_kaggle.ipynb), with internet off and that output
+   attached, digitizes the test images and writes `submission.csv`. Submit this notebook from the
+   competition page; Kaggle reruns it on the hidden test set.
+
 ## Project structure
 
 ```text
@@ -381,6 +408,7 @@ src/ecg_fidelity/
   train_printout_models.py  part 3: standard and layout-aware models
   digitize_competition.py   part 4: running ECG-Digitiser on the images
   score_digitized.py        part 4: scoring the classifiers on traced signals
+  submit_competition.py     competition submission: test images to submission.csv
 scripts/build_kaggle_notebook.py   packs the package into the Kaggle notebooks
 notebooks/                  generated, self-contained Kaggle notebooks
 docs/figures/               figures shown in this README
@@ -398,7 +426,8 @@ python scripts/build_kaggle_notebook.py   # after changing anything in src/
 ## Future work
 
 - Re-digitize the rescaled images while keeping their original voltages, to measure how much of
-  the loss on photos the rescaling rule alone explains.
+  the loss on photos the rescaling rule alone explains, and resubmit to the competition to compare
+  against the 4.72 dB baseline.
 - Evaluate further digitizers on the same images, to test whether ranking digitizers by SNR agrees
   with ranking them by diagnostic accuracy.
 - Predict from the image or the traced signal whether a digitized ECG is reliable enough to
